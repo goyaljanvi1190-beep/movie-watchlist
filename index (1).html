@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DRAPE — Fashion & Clothing</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+
+    /* ── TOKENS ── */
+    :root {
+      --ink:    #111009;
+      --cream:  #f5f0e8;
+      --sand:   #e2d9c8;
+      --accent: #c8965a;
+      --muted:  #7a746c;
+      --white:  #fdfbf7;
+      --card-r: 4px;
+      --nav-h:  68px;
+      --ease:   cubic-bezier(.25,.46,.45,.94);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--white);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* ────────────────────────── NAV ────────────────────────── */
+    nav {
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: var(--nav-h);
+      background: rgba(253,251,247,.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--sand);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 5vw;
+      z-index: 100;
+    }
+
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      letter-spacing: .08em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--accent); font-style: italic; }
+
+    .nav-links {
+      display: flex;
+      gap: 2.4rem;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: .85rem;
+      font-weight: 500;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--muted);
+      transition: color .25s var(--ease);
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      left: 0; bottom: -3px;
+      width: 0; height: 1px;
+      background: var(--accent);
+      transition: width .3s var(--ease);
+    }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-links a:hover::after { width: 100%; }
+
+    /* Hamburger */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 4px;
+    }
+    .hamburger span {
+      display: block;
+      width: 24px;
+      height: 1.5px;
+      background: var(--ink);
+      transition: transform .35s var(--ease), opacity .25s;
+      transform-origin: center;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+    /* Mobile drawer */
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: var(--nav-h);
+      left: 0; right: 0;
+      background: var(--white);
+      border-bottom: 1px solid var(--sand);
+      padding: 1.6rem 5vw 2rem;
+      z-index: 99;
+      transform: translateY(-110%);
+      transition: transform .4s var(--ease);
+    }
+    .mobile-menu.visible { transform: translateY(0); }
+    .mobile-menu ul { list-style: none; display: flex; flex-direction: column; gap: 1.2rem; }
+    .mobile-menu a {
+      font-size: 1.05rem;
+      font-weight: 500;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    /* ────────────────────────── HERO ────────────────────────── */
+    .hero {
+      margin-top: var(--nav-h);
+      min-height: calc(100vh - var(--nav-h));
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 6vw 5vw 6vw 8vw;
+    }
+
+    .hero-eyebrow {
+      font-size: .75rem;
+      font-weight: 500;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.2rem;
+      opacity: 0;
+      animation: fadeUp .7s .2s var(--ease) forwards;
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 5vw, 5.2rem);
+      line-height: 1.08;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp .7s .35s var(--ease) forwards;
+    }
+    .hero-title em { font-style: italic; color: var(--accent); }
+
+    .hero-sub {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 38ch;
+      margin-bottom: 2.4rem;
+      opacity: 0;
+      animation: fadeUp .7s .5s var(--ease) forwards;
+    }
+
+    .btn-primary {
+      display: inline-block;
+      padding: .9rem 2.4rem;
+      background: var(--ink);
+      color: var(--white);
+      font-size: .82rem;
+      font-weight: 500;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      border-radius: var(--card-r);
+      transition: background .3s, transform .2s;
+      opacity: 0;
+      animation: fadeUp .7s .65s var(--ease) forwards;
+    }
+    .btn-primary:hover { background: var(--accent); transform: translateY(-2px); }
+
+    .hero-image {
+      position: relative;
+      overflow: hidden;
+      background: var(--sand);
+    }
+
+    /* SVG fashion illustration placeholder */
+    .hero-image svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hero-badge {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 2.5rem;
+      background: var(--white);
+      padding: 1rem 1.4rem;
+      border-radius: 2px;
+      box-shadow: 0 12px 40px rgba(0,0,0,.12);
+      opacity: 0;
+      animation: fadeUp .7s .8s var(--ease) forwards;
+    }
+    .hero-badge p { font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .hero-badge strong { font-family: 'Playfair Display', serif; font-size: 1.4rem; }
+
+    /* ────────────────────────── MARQUEE ────────────────────────── */
+    .marquee-wrap {
+      background: var(--ink);
+      color: var(--white);
+      padding: .7rem 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .marquee-track {
+      display: inline-flex;
+      gap: 3rem;
+      animation: marquee 22s linear infinite;
+    }
+    .marquee-item {
+      font-size: .7rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .marquee-item span { color: var(--accent); margin: 0 1rem; }
+
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ────────────────────────── SECTION HEADER ────────────────────────── */
+    .section-header {
+      text-align: center;
+      padding: 5rem 5vw 3rem;
+    }
+    .section-header .eyebrow {
+      font-size: .72rem;
+      font-weight: 500;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: .8rem;
+    }
+    .section-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.9rem, 3.5vw, 3rem);
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .section-header h2 em { font-style: italic; color: var(--accent); }
+    .section-header p {
+      color: var(--muted);
+      font-size: .95rem;
+      line-height: 1.7;
+      max-width: 48ch;
+      margin: .8rem auto 0;
+    }
+
+    /* ────────────────────────── PRODUCT GRID ────────────────────────── */
+    .products {
+      padding: 0 5vw 5rem;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: .6rem;
+      justify-content: center;
+      margin-bottom: 2.8rem;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: .75rem;
+      font-weight: 500;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      border: 1px solid var(--sand);
+      background: none;
+      color: var(--muted);
+      padding: .5rem 1.2rem;
+      border-radius: 100px;
+      cursor: pointer;
+      transition: all .25s;
+    }
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--white);
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.6rem;
+    }
+
+    .product-card {
+      border-radius: var(--card-r);
+      overflow: hidden;
+      background: var(--white);
+      position: relative;
+      cursor: pointer;
+      transition: transform .35s var(--ease), box-shadow .35s var(--ease);
+    }
+    .product-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 48px rgba(0,0,0,.11);
+    }
+
+    .product-img {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 3/4;
+      background: var(--sand);
+    }
+    .product-img svg {
+      width: 100%;
+      height: 100%;
+      transition: transform .5s var(--ease);
+    }
+    .product-card:hover .product-img svg { transform: scale(1.04); }
+
+    .product-tag {
+      position: absolute;
+      top: .8rem;
+      left: .8rem;
+      background: var(--accent);
+      color: var(--white);
+      font-size: .6rem;
+      font-weight: 500;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      padding: .3rem .6rem;
+      border-radius: 2px;
+    }
+
+    .wishlist-btn {
+      position: absolute;
+      top: .75rem;
+      right: .75rem;
+      background: var(--white);
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .95rem;
+      transition: transform .2s, background .2s;
+      box-shadow: 0 2px 10px rgba(0,0,0,.1);
+    }
+    .wishlist-btn:hover { transform: scale(1.15); background: var(--cream); }
+    .wishlist-btn.liked { color: #e05252; }
+
+    .card-actions {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: .8rem;
+      background: linear-gradient(transparent, rgba(0,0,0,.55));
+      transform: translateY(100%);
+      transition: transform .35s var(--ease);
+      display: flex;
+      gap: .4rem;
+    }
+    .product-card:hover .card-actions { transform: translateY(0); }
+
+    .btn-quick {
+      flex: 1;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .68rem;
+      font-weight: 500;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      border: 1px solid rgba(255,255,255,.7);
+      background: rgba(255,255,255,.15);
+      color: var(--white);
+      padding: .55rem .5rem;
+      border-radius: 2px;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      transition: background .2s;
+    }
+    .btn-quick:hover { background: var(--white); color: var(--ink); }
+    .btn-quick.fill { background: var(--white); color: var(--ink); flex: 2; }
+
+    .product-info {
+      padding: .9rem .8rem .8rem;
+    }
+    .product-info .brand {
+      font-size: .65rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: .25rem;
+    }
+    .product-info h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: .95rem;
+      font-weight: 400;
+      margin-bottom: .4rem;
+    }
+    .price-row {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .price-now { font-size: .95rem; font-weight: 500; }
+    .price-old {
+      font-size: .8rem;
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+    .stars { font-size: .7rem; color: var(--accent); letter-spacing: .05em; margin-top: .25rem; }
+
+    /* ────────────────────────── PROMO BAND ────────────────────────── */
+    .promo-band {
+      margin: 0 5vw 5rem;
+      background: var(--cream);
+      border-radius: 8px;
+      padding: 4rem 5vw;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      align-items: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .promo-band::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 260px; height: 260px;
+      border-radius: 50%;
+      background: var(--sand);
+      opacity: .6;
+    }
+    .promo-copy .eyebrow {
+      font-size: .72rem;
+      font-weight: 500;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: .8rem;
+    }
+    .promo-copy h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.7rem, 2.8vw, 2.6rem);
+      line-height: 1.15;
+      margin-bottom: 1rem;
+    }
+    .promo-copy p { color: var(--muted); line-height: 1.7; margin-bottom: 1.5rem; font-size: .95rem; }
+
+    .promo-image {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .8rem;
+    }
+    .promo-thumb {
+      border-radius: 4px;
+      overflow: hidden;
+      aspect-ratio: 2/3;
+      background: var(--sand);
+    }
+    .promo-thumb:first-child { margin-top: 1.5rem; }
+    .promo-thumb svg { width: 100%; height: 100%; }
+
+    /* ────────────────────────── FOOTER ────────────────────────── */
+    footer {
+      background: var(--ink);
+      color: var(--white);
+      padding: 4rem 8vw 2rem;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 3rem;
+      margin-bottom: 3rem;
+    }
+
+    .footer-brand .nav-logo { color: var(--white); }
+    .footer-brand .nav-logo span { color: var(--accent); }
+    .footer-brand p {
+      margin-top: 1rem;
+      font-size: .88rem;
+      line-height: 1.7;
+      color: rgba(255,255,255,.45);
+      max-width: 28ch;
+    }
+
+    .social-row {
+      display: flex;
+      gap: .6rem;
+      margin-top: 1.4rem;
+    }
+    .social-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px; height: 36px;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 50%;
+      font-size: .7rem;
+      font-weight: 600;
+      letter-spacing: .05em;
+      color: rgba(255,255,255,.55);
+      text-decoration: none;
+      transition: border-color .25s, color .25s, background .25s;
+    }
+    .social-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(200,150,90,.1); }
+
+    .footer-col h4 {
+      font-size: .72rem;
+      font-weight: 500;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.45);
+      margin-bottom: 1.2rem;
+    }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: .7rem; }
+    .footer-col a {
+      font-size: .88rem;
+      color: rgba(255,255,255,.6);
+      text-decoration: none;
+      transition: color .2s;
+    }
+    .footer-col a:hover { color: var(--white); }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,.1);
+      padding-top: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: .78rem;
+      color: rgba(255,255,255,.3);
+    }
+
+    /* ────────────────────────── ANIMATIONS ────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ────────────────────────── RESPONSIVE ────────────────────────── */
+    @media (max-width: 1100px) {
+      .product-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-copy { padding: 4rem 6vw 3rem; }
+      .hero-image { min-height: 55vw; }
+      .product-grid { grid-template-columns: repeat(2, 1fr); }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+      .promo-band { grid-template-columns: 1fr; }
+      .promo-image { max-width: 360px; }
+    }
+
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .mobile-menu { display: block; }
+      .product-grid { grid-template-columns: 1fr 1fr; gap: 1rem; }
+      .footer-grid { grid-template-columns: 1fr; gap: 1.8rem; }
+      .footer-bottom { flex-direction: column; gap: .6rem; text-align: center; }
+    }
+
+    @media (max-width: 400px) {
+      .product-grid { grid-template-columns: 1fr; max-width: 320px; margin: 0 auto; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════ NAV ═══════════════ -->
+<nav aria-label="Main navigation">
+  <a href="#" class="nav-logo">DR<span>A</span>PE</a>
+
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#shop">Shop</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+
+  <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+  <ul>
+    <li><a href="#home"    onclick="closeMenu()">Home</a></li>
+    <li><a href="#shop"    onclick="closeMenu()">Shop</a></li>
+    <li><a href="#about"   onclick="closeMenu()">About</a></li>
+    <li><a href="#contact" onclick="closeMenu()">Contact</a></li>
+  </ul>
+</div>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<section class="hero" id="home" aria-label="Hero">
+  <div class="hero-copy">
+    <p class="hero-eyebrow">New Collection · SS 2026</p>
+    <h1 class="hero-title">Wear Your<br><em>Finest</em> Self</h1>
+    <p class="hero-sub">Curated fashion for those who see clothing as self-expression — not just a wardrobe.</p>
+    <a href="#shop" class="btn-primary">Explore Collection</a>
+  </div>
+
+  <div class="hero-image" aria-hidden="true">
+    <!-- Fashion illustration SVG placeholder -->
+    <svg viewBox="0 0 600 800" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+      <rect width="600" height="800" fill="#e2d9c8"/>
+      <!-- Background shapes -->
+      <ellipse cx="500" cy="100" rx="200" ry="200" fill="#d4c9b5" opacity=".5"/>
+      <ellipse cx="80" cy="700" rx="160" ry="160" fill="#d4c9b5" opacity=".4"/>
+      <!-- Dress silhouette -->
+      <g transform="translate(300,400)">
+        <!-- Head -->
+        <ellipse cx="0" cy="-285" rx="42" ry="48" fill="#c9a882"/>
+        <!-- Neck -->
+        <rect x="-10" y="-238" width="20" height="28" rx="4" fill="#c9a882"/>
+        <!-- Coat/blazer body -->
+        <path d="M-70,-210 Q-90,-180 -95,-100 L-85,80 Q-80,140 0,145 Q80,140 85,80 L95,-100 Q90,-180 70,-210 Z" fill="#4a4238"/>
+        <!-- Lapels -->
+        <path d="M-40,-210 L0,-160 L40,-210 Z" fill="#5c5347"/>
+        <!-- Belt -->
+        <rect x="-88" y="-10" width="176" height="18" rx="3" fill="#c8965a"/>
+        <!-- Trousers -->
+        <path d="M-85,8 L-95,145 L-30,145 L0,60 L30,145 L95,145 L85,8 Z" fill="#2e2b26"/>
+        <!-- Shoes -->
+        <ellipse cx="-52" cy="148" rx="30" ry="10" fill="#1a1815"/>
+        <ellipse cx="52"  cy="148" rx="30" ry="10" fill="#1a1815"/>
+        <!-- Arms -->
+        <path d="M-70,-190 Q-130,-130 -120,-40 L-95,-38 Q-100,-120 -50,-175 Z" fill="#4a4238"/>
+        <path d="M 70,-190 Q 130,-130 120,-40 L 95,-38 Q 100,-120 50,-175 Z" fill="#4a4238"/>
+        <!-- Hands -->
+        <ellipse cx="-112" cy="-35" rx="14" ry="18" fill="#c9a882"/>
+        <ellipse cx=" 112" cy="-35" rx="14" ry="18" fill="#c9a882"/>
+        <!-- Hair -->
+        <path d="M-40,-320 Q-50,-270 -42,-240 Q0,-260 42,-240 Q50,-270 40,-320 Q0,-340 -40,-320Z" fill="#2e2420"/>
+      </g>
+      <!-- Decorative lines -->
+      <line x1="40" y1="200" x2="120" y2="200" stroke="#c8965a" stroke-width="1.5" opacity=".5"/>
+      <line x1="40" y1="210" x2="90"  y2="210" stroke="#c8965a" stroke-width="1"   opacity=".4"/>
+      <text x="44" y="240" font-family="Georgia,serif" font-size="13" fill="#7a746c" opacity=".7" font-style="italic">SS Collection 2026</text>
+    </svg>
+
+    <div class="hero-badge">
+      <p>New Arrivals</p>
+      <strong>240+ Styles</strong>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ MARQUEE ═══════════════ -->
+<div class="marquee-wrap" aria-hidden="true">
+  <div class="marquee-track">
+    <span class="marquee-item">Free shipping over ₹2000 <span>✦</span></span>
+    <span class="marquee-item">New arrivals every Friday <span>✦</span></span>
+    <span class="marquee-item">Sustainable fabrics <span>✦</span></span>
+    <span class="marquee-item">Easy 30-day returns <span>✦</span></span>
+    <span class="marquee-item">Summer Sale — up to 40% off <span>✦</span></span>
+    <!-- duplicate for seamless loop -->
+    <span class="marquee-item">Free shipping over ₹2000 <span>✦</span></span>
+    <span class="marquee-item">New arrivals every Friday <span>✦</span></span>
+    <span class="marquee-item">Sustainable fabrics <span>✦</span></span>
+    <span class="marquee-item">Easy 30-day returns <span>✦</span></span>
+    <span class="marquee-item">Summer Sale — up to 40% off <span>✦</span></span>
+  </div>
+</div>
+
+<!-- ═══════════════ PRODUCTS ═══════════════ -->
+<section id="shop" aria-label="Product catalogue">
+  <div class="section-header">
+    <p class="eyebrow">Curated picks</p>
+    <h2>The Edit — <em>This Season</em></h2>
+    <p>Each piece selected for craftsmanship, comfort, and quiet confidence.</p>
+  </div>
+
+  <div class="products">
+    <div class="filter-row" role="group" aria-label="Category filter">
+      <button class="filter-btn active">All</button>
+      <button class="filter-btn">Women</button>
+      <button class="filter-btn">Men</button>
+      <button class="filter-btn">Accessories</button>
+      <button class="filter-btn">New In</button>
+    </div>
+
+    <div class="product-grid" id="productGrid">
+      <!-- Cards injected by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ PROMO BAND ═══════════════ -->
+<section class="promo-band" id="about" aria-label="About our brand">
+  <div class="promo-copy">
+    <p class="eyebrow">Our philosophy</p>
+    <h2>Crafted for the<br>Consciously Stylish</h2>
+    <p>DRAPE sources ethical fabrics from independent mills across South Asia and Europe. Every stitch tells a story of considered design and responsible creation.</p>
+    <a href="#shop" class="btn-primary">Shop Responsibly</a>
+  </div>
+  <div class="promo-image" aria-hidden="true">
+    <div class="promo-thumb">
+      <svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+        <rect width="200" height="300" fill="#cfc6b4"/>
+        <ellipse cx="100" cy="110" rx="35" ry="40" fill="#b89a75"/>
+        <path d="M50,155 Q40,200 45,300 L155,300 Q160,200 150,155 Z" fill="#8b7355"/>
+        <rect x="42" y="138" width="116" height="14" rx="4" fill="#c8965a"/>
+      </svg>
+    </div>
+    <div class="promo-thumb">
+      <svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+        <rect width="200" height="300" fill="#d8cfc0"/>
+        <ellipse cx="100" cy="100" rx="32" ry="37" fill="#c4a882"/>
+        <path d="M60,140 Q30,170 25,300 L175,300 Q170,170 140,140 Z" fill="#5c4a35"/>
+        <path d="M70,140 L100,180 L130,140" fill="none" stroke="#8b6e50" stroke-width="3"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ FOOTER ═══════════════ -->
+<footer id="contact">
+  <div class="footer-grid">
+    <div class="footer-brand footer-col">
+      <a href="#" class="nav-logo">DR<span>A</span>PE</a>
+      <p>Fashion that respects the planet, celebrates the individual, and stands the test of time.</p>
+      <div class="social-row">
+        <a href="#" class="social-btn" aria-label="Facebook">FB</a>
+        <a href="#" class="social-btn" aria-label="Instagram">IG</a>
+        <a href="#" class="social-btn" aria-label="Twitter / X">TW</a>
+        <a href="#" class="social-btn" aria-label="Pinterest">PT</a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h4>Shop</h4>
+      <ul>
+        <li><a href="#">New Arrivals</a></li>
+        <li><a href="#">Women</a></li>
+        <li><a href="#">Men</a></li>
+        <li><a href="#">Accessories</a></li>
+        <li><a href="#">Sale</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>Help</h4>
+      <ul>
+        <li><a href="#">Size Guide</a></li>
+        <li><a href="#">Shipping Info</a></li>
+        <li><a href="#">Returns</a></li>
+        <li><a href="#">Track Order</a></li>
+        <li><a href="#">FAQ</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">Our Story</a></li>
+        <li><a href="#">Sustainability</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Press</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <span>© 2026 DRAPE. All rights reserved.</span>
+    <span>Privacy Policy · Terms of Service</span>
+  </div>
+</footer>
+
+<script>
+  /* ── Products data ── */
+  const products = [
+    { brand:'Atelier', name:'Linen Overshirt', price:'₹2,490', old:'₹3,200', tag:'New',  stars:'★★★★★', palette:['#d4c4b0','#8b7355','#2e2b26'], category:'Men'   },
+    { brand:'Luxe Co', name:'Silk Midi Dress', price:'₹4,999', old:'₹6,500', tag:'Sale', stars:'★★★★☆', palette:['#e8d5c4','#c4956a','#4a3728'], category:'Women' },
+    { brand:'Urban Co', name:'Wide-Leg Trousers', price:'₹2,190', old:null, tag:null, stars:'★★★★★', palette:['#c8c4bc','#6b6660','#2a2826'], category:'Women' },
+    { brand:'Origin',  name:'Leather Tote Bag',  price:'₹5,499', old:'₹7,000', tag:'Hot', stars:'★★★★★', palette:['#b89a75','#8b6e50','#3c2e20'], category:'Accessories' },
+    { brand:'Drape',   name:'Cotton Kurta Set',  price:'₹3,299', old:null, tag:'New',  stars:'★★★★☆', palette:['#dce8d4','#7a9e72','#2c402a'], category:'Women' },
+    { brand:'Form',    name:'Tailored Blazer',   price:'₹6,990', old:'₹9,500', tag:'Sale', stars:'★★★★★', palette:['#c0bbb4','#706c66','#28251e'], category:'Men'   },
+    { brand:'Kova',    name:'Raffia Sun Hat',     price:'₹1,290', old:null, tag:null, stars:'★★★★☆', palette:['#d6c89a','#a08c5c','#443820'], category:'Accessories' },
+    { brand:'Pale',    name:'Sheer Blouse',       price:'₹1,890', old:'₹2,400', tag:'Sale', stars:'★★★★★', palette:['#f0e8d8','#b8a892','#5c4838'], category:'Women' },
+  ];
+
+  function makeFigureSvg(palette) {
+    const [bg, mid, dark] = palette;
+    return `
+      <svg viewBox="0 0 240 320" xmlns="http://www.w3.org/2000/svg">
+        <rect width="240" height="320" fill="${bg}"/>
+        <ellipse cx="120" cy="85" rx="30" ry="34" fill="#c9a882"/>
+        <path d="M70,120 Q55,180 60,320 L180,320 Q185,180 170,120 Z" fill="${mid}"/>
+        <rect x="62" y="112" width="116" height="12" rx="3" fill="${dark}" opacity=".5"/>
+        <ellipse cx="70" cy="316" rx="22" ry="8" fill="${dark}"/>
+        <ellipse cx="170" cy="316" rx="22" ry="8" fill="${dark}"/>
+        <path d="M72,118 Q50,140 44,230 L66,232 Q68,148 90,118 Z" fill="${mid}"/>
+        <path d="M168,118 Q190,140 196,230 L174,232 Q172,148 150,118 Z" fill="${mid}"/>
+      </svg>`;
+  }
+
+  function makeAccessorySvg(palette) {
+    const [bg, mid, dark] = palette;
+    return `
+      <svg viewBox="0 0 240 320" xmlns="http://www.w3.org/2000/svg">
+        <rect width="240" height="320" fill="${bg}"/>
+        <rect x="40" y="80" width="160" height="120" rx="12" fill="${mid}"/>
+        <rect x="52" y="68" width="136" height="20" rx="10" fill="${dark}"/>
+        <rect x="90" y="40" width="60" height="30" rx="15" fill="none" stroke="${dark}" stroke-width="8"/>
+        <circle cx="120" cy="175" r="12" fill="${dark}" opacity=".6"/>
+        <line x1="108" y1="175" x2="52" y2="175" stroke="${dark}" stroke-width="2" opacity=".4"/>
+      </svg>`;
+  }
+
+  function makeHatSvg(palette) {
+    const [bg, mid, dark] = palette;
+    return `
+      <svg viewBox="0 0 240 320" xmlns="http://www.w3.org/2000/svg">
+        <rect width="240" height="320" fill="${bg}"/>
+        <ellipse cx="120" cy="220" rx="100" ry="28" fill="${dark}" opacity=".7"/>
+        <ellipse cx="120" cy="200" rx="75" ry="22" fill="${mid}"/>
+        <path d="M60,200 Q60,120 120,110 Q180,120 180,200 Z" fill="${mid}"/>
+        <ellipse cx="120" cy="112" rx="45" ry="14" fill="${dark}" opacity=".4"/>
+        <rect x="62" y="190" width="116" height="10" rx="5" fill="${dark}" opacity=".5"/>
+      </svg>`;
+  }
+
+  function renderCard(p, idx) {
+    const isAccessory = p.category === 'Accessories';
+    const isHat = p.name.includes('Hat');
+    const svgContent = isHat ? makeHatSvg(p.palette) : isAccessory ? makeAccessorySvg(p.palette) : makeFigureSvg(p.palette);
+
+    return `
+      <article class="product-card" data-category="${p.category}" aria-label="${p.name}">
+        <div class="product-img">
+          ${svgContent}
+          ${p.tag ? `<span class="product-tag">${p.tag}</span>` : ''}
+          <button class="wishlist-btn" aria-label="Add to wishlist" onclick="toggleWish(this)">♡</button>
+          <div class="card-actions">
+            <button class="btn-quick" onclick="alert('Size selector coming soon!')">Size</button>
+            <button class="btn-quick fill" onclick="addToCart('${p.name}')">Add to Bag</button>
+          </div>
+        </div>
+        <div class="product-info">
+          <p class="brand">${p.brand}</p>
+          <h3>${p.name}</h3>
+          <div class="price-row">
+            <span class="price-now">${p.price}</span>
+            ${p.old ? `<span class="price-old">${p.old}</span>` : ''}
+          </div>
+          <div class="stars" aria-label="Rating">${p.stars}</div>
+        </div>
+      </article>`;
+  }
+
+  /* Render all cards */
+  const grid = document.getElementById('productGrid');
+  grid.innerHTML = products.map(renderCard).join('');
+
+  /* ── Filter buttons ── */
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const cat = btn.textContent;
+      document.querySelectorAll('.product-card').forEach(card => {
+        const show = cat === 'All' || card.dataset.category === cat || (cat === 'New In' && card.querySelector('.product-tag')?.textContent === 'New');
+        card.style.display = show ? '' : 'none';
+      });
+    });
+  });
+
+  /* ── Wishlist toggle ── */
+  function toggleWish(btn) {
+    const liked = btn.classList.toggle('liked');
+    btn.textContent = liked ? '♥' : '♡';
+    btn.setAttribute('aria-label', liked ? 'Remove from wishlist' : 'Add to wishlist');
+  }
+
+  /* ── Add to cart feedback ── */
+  function addToCart(name) {
+    const btn = event.target;
+    const orig = btn.textContent;
+    btn.textContent = '✓ Added';
+    btn.style.background = '#c8965a';
+    btn.style.color = '#fff';
+    btn.style.borderColor = '#c8965a';
+    setTimeout(() => {
+      btn.textContent = orig;
+      btn.style.background = '';
+      btn.style.color = '';
+      btn.style.borderColor = '';
+    }, 1800);
+  }
+
+  /* ── Hamburger / mobile menu ── */
+  const ham = document.getElementById('hamburger');
+  const mob = document.getElementById('mobileMenu');
+
+  ham.addEventListener('click', () => {
+    const open = ham.classList.toggle('open');
+    mob.classList.toggle('visible', open);
+    ham.setAttribute('aria-expanded', open);
+    mob.setAttribute('aria-hidden', !open);
+  });
+
+  function closeMenu() {
+    ham.classList.remove('open');
+    mob.classList.remove('visible');
+    ham.setAttribute('aria-expanded', 'false');
+    mob.setAttribute('aria-hidden', 'true');
+  }
+
+  /* Close menu on outside click */
+  document.addEventListener('click', e => {
+    if (!ham.contains(e.target) && !mob.contains(e.target)) closeMenu();
+  });
+</script>
+</body>
+</html>
